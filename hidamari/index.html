@@ -91,6 +91,12 @@ input[type=text]{font:inherit;font-size:20px;border:3px solid var(--ink);border-
 #bTxt{font-size:clamp(18px,3.2vw,25px)!important}#bHint{font-size:clamp(15px,2.5vw,19px)!important}
 #hud{left:auto!important;padding-top:calc(6px + env(safe-area-inset-top))!important}
 #bPause{min-height:76px!important;font-size:22px!important;padding:6px 18px!important;border-radius:20px!important}
+@media (orientation:portrait){
+ #banner{right:calc(10px + env(safe-area-inset-right))!important;height:132px!important;min-height:0}
+ #bTxt{font-size:clamp(18px,5.6vw,23px)!important}#bHint{font-size:clamp(15px,4.4vw,18px)!important}
+ #hud{top:auto!important;bottom:0;padding:0 calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 0!important}
+ #bPause{min-height:56px!important}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -169,11 +175,14 @@ const $=id=>document.getElementById(id);let BANH=96;
 const cv=$('c'),cx=cv.getContext('2d'),pv=$('pv'),px=pv.getContext('2d');
 let X=cx;
 const INK='#2a2220',LW=1240,LH=380,TOPY=30;
-let W=0,H=0,DPR=1,SAT=0,SAB=0,SAL=0,SAR=0,S=1,OX=0,OY=0;
+let PORT=false,W=0,H=0,DPR=1,SAT=0,SAB=0,SAL=0,SAR=0,S=1,OX=0,OY=0;
 function readSA(){const cs=getComputedStyle($('sa'));SAT=parseFloat(cs.paddingTop)||0;SAB=parseFloat(cs.paddingBottom)||0;SAL=parseFloat(cs.paddingLeft)||0;SAR=parseFloat(cs.paddingRight)||0}
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);readSA();
   const play=state==='play'||state==='pause'||state==='letter'||state==='diary',aw=W-SAL-SAR;
-  S=Math.min((H-SAT-SAB)/LH,aw/560);OY=SAT+(H-SAT-SAB-LH*S)/2+TOPY*S;camUpd(0)}
+  PORT=H>W;
+  if(PORT){const bh=play?(($('banner').offsetHeight)||132)+16:0,av=H-SAT-SAB-bh;S=Math.min(av/350,aw/380);OY=SAT+bh+Math.max(0,(av-350*S)*0.4)}
+  else{S=Math.min((H-SAT-SAB)/LH,aw/560);OY=SAT+(H-SAT-SAB-LH*S)/2+TOPY*S}
+  camUpd(0)}
 addEventListener('resize',resize);setInterval(()=>{const a=SAT,b=SAB;readSA();if(a!==SAT||b!==SAB)resize()},600);
 const rt=()=>performance.now()/1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -310,8 +319,8 @@ function drawCat(x,y,k,kind,st,t,dir=1){const C=CATC[kind]||CATC.tora,lw=3.2;X.s
 /* ---------- 部屋 ---------- */
 const SKY=[[5,'#ffcf9a','#ffe7c4'],[8,'#9fd8ff','#dff3ff'],[12,'#7cc8f5','#c8ecff'],[15.5,'#8fd0f5','#ffe9c4'],[17.5,'#ff9e6b','#ffd08a'],[19,'#5a4f8f','#d78a8a'],[21,'#232a55','#3b3f72'],[24,'#1c2148','#2f3466']];
 function skyAt(h){for(let i=0;i<SKY.length-1;i++){const a=SKY[i],b=SKY[i+1];if(h<=b[0]){const k=clamp((h-a[0])/(b[0]-a[0]),0,1);return [mix(a[1],b[1],k),mix(a[2],b[2],k)]}}return [SKY[0][1],SKY[0][2]]}
-const CUSH={x:822,y:318},BOWL={x:236,y:322},TBL=[200,582,1,640,314];
-const TG={stove:tf({x:6,y:250,w:126,h:196},0,446,.85,26,250),wash:tf({x:284,y:318,w:114,h:132},290,450,1.05,306,250),window:tf({x:130,y:84,w:205,h:150},124,84,.72,470,90),plant:tf({x:268,y:206,w:66,h:100},300,296,1.15,606,242),bowl:{x:BOWL.x-66,y:BOWL.y-44,w:150,h:60},phone:tf({x:212,y:522,w:76,h:62},...TBL),mail:{x:924,y:90,w:232,h:182},med:{x:750,y:90,w:142,h:164}};
+const CUSH={x:520,y:320},BOWL={x:236,y:322},TBL=[200,582,1,688,314];
+const TG={stove:tf({x:6,y:250,w:126,h:196},0,446,.85,26,250),wash:tf({x:284,y:318,w:114,h:132},290,450,1.05,306,250),window:tf({x:130,y:84,w:205,h:150},124,84,.72,470,90),plant:tf({x:268,y:206,w:66,h:100},300,296,1.15,506,242),bowl:{x:BOWL.x-66,y:BOWL.y-44,w:150,h:60},phone:tf({x:212,y:522,w:76,h:62},...TBL),mail:{x:924,y:90,w:232,h:182},med:{x:750,y:90,w:142,h:164}};
 const catTG=()=>({x:G.cat.x-72,y:G.cat.y-128,w:144,h:134});
 const PSTAGE=['芽が出た','小さな苗','葉っぱがふえた','黄色い花がさいた','青い実がなった','赤い実がなった！'];
 const pStage=w=>Math.min(5,Math.floor(w/2));
@@ -388,7 +397,7 @@ function drawRoom(g,t){const h=g.h,[sk1,sk2]=skyAt(h);
   if(SEASON==='summer'){line([[300,94],[300,112]],1.5);circ(300,120,8);fs('#bfe6ff',2.4);line([[300,128],[300+Math.sin(t*3)*4,146]],1.5);rr(296+Math.sin(t*3)*4,146,8,12,2);fs('#fff',1.6)}
   rr(124,296,217,14,4);fs('#a46d3f',3);
   });
-  grp(300,296,1.15,606,242,()=>drawPlant(g,t));
+  grp(300,296,1.15,506,242,()=>drawPlant(g,t));
   grp(30,70,.8,676,92,()=>{
   /* 柱時計 */
   rr(30,84,64,146,14);fs('#a46d3f',3.5);circ(62,118,25);fs('#fffbea',3);
@@ -511,7 +520,7 @@ function startEv(k){
   if((k==='rain'||k==='lin')&&G.laundry!=='out'){if(k==='rain'){G.rainT=1;rainSound(true);G.ambRain=9}return}
   const d=EV[k];G.ev={k,d,ph:'pre',t:0,tc:0,next:0};
   if(k==='kettle')G.kettle='heat';if(k==='wash')G.wash='run';if(k==='rain'){G.rainT=1;rainSound(true);SND.thunder()}
-  if(k==='feed')catGo(BOWL.x+12,BOWL.y+6,'meow');if(k==='pet')catGo(528,300,'meow');if(k==='plant')G.wilt=1;if(k==='mail')G.mail=1;if(k==='phone')G.ring=1;if(k==='med')G.bong=2.2;
+  if(k==='feed')catGo(BOWL.x+12,BOWL.y+6,'meow');if(k==='pet')catGo(CUSH.x+24,CUSH.y,'meow');if(k==='plant')G.wilt=1;if(k==='mail')G.mail=1;if(k==='phone')G.ring=1;if(k==='med')G.bong=2.2;
   if(d.pre<=0)cueStart()}
 function cueStart(){const e=G.ev;G.bnT=0;userPanT=0;e.ph='cue';e.tc=0;e.next=0;if(e.k==='kettle')G.kettle='ring';if(e.k==='wash')G.wash='done';G.mood='wow';G.moodT=1.2;setBanner(cat$(e.d.cue),cat$(e.d.hint),true)}
 function cueSound(k){({kettle:SND.kettle,wash:SND.wash,rain:()=>{},lin:SND.soft,feed:SND.meow,pet:SND.meow,plant:SND.soft,mail:SND.thunk,phone:SND.ring,med:()=>{if(G.ev.tc<0.1)SND.bong();else SND.soft()}})[k]();buzz(120)}
@@ -570,11 +579,11 @@ function idleUpd(dt){const busy=G&&state==='play'&&(G.ev&&G.ev.ph!=='pre'||G.end
   if(busy){IDLE.act=null;return}if(IDLE.act){IDLE.t+=dt;if(IDLE.t>=IDLE.dur)IDLE.act=null;return}
   IDLE.next-=dt;if(IDLE.next<=0){IDLE.act=pick(['look','sip','stretch','sway','nod','look','sip']);IDLE.t=0;IDLE.dur=IDLE.act==='nod'?4:3;IDLE.seed=Math.random();IDLE.next=rnd(4,8)}}
 function pose(g){const P={act:IDLE.act,seed:IDLE.seed,hop:IDLE.hop,e:IDLE.act?Math.max(0,Math.min(1,IDLE.t/0.5,(IDLE.dur-IDLE.t)/0.5)):0};
-  const e=g.ev;if(e&&e.ph!=='pre'){const r=e.k==='pet'?catTG():TG[e.d.tg];P.lean=clamp((r.x+r.w/2-640)/400,-1,1)*0.15}return P}
+  const e=g.ev;if(e&&e.ph!=='pre'){const r=e.k==='pet'?catTG():TG[e.d.tg];P.lean=clamp((r.x+r.w/2-688)/400,-1,1)*0.15}return P}
 function frame(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;rotChk();camUpd(dt);if(state!=='pause')idleUpd(dt);if(state==='play'&&G&&!rotBlock()){for(let i=0;i<speed;i++)update(dt)}draw();requestAnimationFrame(frame)}
-let speed=1,rotOK=false,camX=null,userPanT=0,pd=null;
+let speed=1,rotOK=true,camX=null,userPanT=0,pd=null;
 function camUpd(dt){const aw=W-SAL-SAR,VWL=aw/S;if(VWL>=LW){camX=0;OX=SAL+(aw-LW*S)/2}else{
-  let f=640;if(G&&(state==='play'||state==='pause'||state==='letter')){const e=G.ev;if(e&&e.ph!=='pre'){const r=e.k==='pet'?catTG():TG[e.d.tg];f=r.x+r.w/2}}
+  let f=650;if(G&&(state==='play'||state==='pause'||state==='letter')){const e=G.ev;if(e&&e.ph!=='pre'){const r=e.k==='pet'?catTG():TG[e.d.tg];f=r.x+r.w/2}}
   const tx=clamp(f-VWL/2,0,LW-VWL);if(camX==null)camX=tx;if(userPanT>0)userPanT-=dt;else camX+=(tx-camX)*Math.min(1,dt*2.2);
   camX=clamp(camX,0,LW-VWL);OX=SAL-camX*S}cv.dataset.map=[S,OX,OY].join(',')}
 function rotChk(){const show=state==='play'&&!rotOK&&innerHeight>innerWidth;const o=$('ovRot');if(show!==o.classList.contains('on'))o.classList.toggle('on',show)}
@@ -585,13 +594,13 @@ function draw(){X=cx;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#f7e6c4';cx.fill
   const g=G&&state!=='title'&&state!=='logo'?G:{h:7.2,laundry:'none',rain:0,dark:0,kettle:'off',wash:'idle',water:SV.water,wilt:0,waterAnim:0,bowl:0,mail:0,ring:0,talk:0,medDone:0,bong:0,spill:0,cat:{x:CUSH.x,y:CUSH.y,st:'sleep',dir:1},mood:'normal',fx:[],hearts:[]};
   drawRoom(g,t);
   const c=g.cat;if(c.y<302)drawCat(c.x,c.y,1.6,av().cat,c.st,t,c.dir);
-  drawAvatar(640,294,1.2,av(),g.end?'sleep':g.mood,t,pose(g));
+  drawAvatar(688,294,1.2,av(),g.end?'sleep':g.mood,t,pose(g));
   drawTable(g,t);
   if(c.y>=302)drawCat(c.x,c.y,1.6,av().cat,c.st,t,c.dir);
   /* 合図の光 */
   const e=g.ev;if(e&&e.ph!=='pre'){const r=e.k==='pet'?catTG():TG[e.d.tg],p=0.5+0.5*Math.sin(t*6);X.save();X.globalAlpha=0.45+0.5*p;rr(r.x-4,r.y-4,r.w+8,r.h+8,16);X.lineWidth=7+3*p;X.strokeStyle='#ffd04a';X.stroke();X.lineWidth=2;X.strokeStyle='#fff';X.stroke();X.restore();
     const ax=r.x+r.w/2,ay=r.y-14-Math.abs(Math.sin(t*5))*8;X.beginPath();X.moveTo(ax-12,ay-14);X.lineTo(ax+12,ay-14);X.lineTo(ax,ay);X.closePath();fs('#ffd04a',3)}
-  if(g.bubble)drawBubble(g.bubble,690,96,240);
+  if(g.bubble)drawBubble(g.bubble,566,92,240);
   for(const hh of g.hearts){const a=t-hh.t0;if(a<0)continue;if(a>1.4){hh.dead=1;continue}X.globalAlpha=1-a/1.4;heart(hh.x+Math.sin(a*6)*5,hh.y-a*40,8);X.globalAlpha=1}
   if(G)G.hearts=G.hearts.filter(h=>!h.dead);
   for(const f of g.fx){const a=t-f.t0;if(a>1.6){f.dead=1;continue}X.globalAlpha=Math.min(1,(1.6-a)/0.4);txt(f.s,clamp(f.x,90,LW-90),Math.max(110,f.y)-a*30,26,f.col,6);X.globalAlpha=1}
@@ -599,8 +608,8 @@ function draw(){X=cx;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#f7e6c4';cx.fill
   /* 夕方と夜の明かり */
   const h=g.h;let tint=null;if(h>16.5&&h<19)tint=`rgba(255,140,60,${(Math.min(h,18.5)-16.5)/2*0.12})`;if(h>=19)tint=`rgba(30,40,100,${Math.min(0.22,(h-19)*0.12)})`;
   if(tint){X.fillStyle=tint;X.fillRect(-400,-200,LW+800,LH+400)}
-  if(h>=18.5){const rg=X.createRadialGradient(640,250,10,640,250,380);rg.addColorStop(0,'rgba(255,220,140,0.25)');rg.addColorStop(1,'rgba(255,220,140,0)');X.fillStyle=rg;X.fillRect(-400,-100,LW+800,500)}
-  if(g.end){X.fillStyle=`rgba(20,24,60,${Math.min(0.55,(g.endT||0)*0.2)})`;X.fillRect(-400,-200,LW+800,LH+400);txt('おやすみなさい',640,170,30,'#fff8e8',0)}
+  if(h>=18.5){const rg=X.createRadialGradient(660,250,10,660,250,380);rg.addColorStop(0,'rgba(255,220,140,0.25)');rg.addColorStop(1,'rgba(255,220,140,0)');X.fillStyle=rg;X.fillRect(-400,-100,LW+800,500)}
+  if(g.end){X.fillStyle=`rgba(20,24,60,${Math.min(0.55,(g.endT||0)*0.2)})`;X.fillRect(-400,-200,LW+800,LH+400);txt('おやすみなさい',660,170,30,'#fff8e8',0)}
   if(G&&state==='play'&&!G.end&&!(G.ev&&G.ev.ph!=='pre')&&!(G.bnT>0)){const hh=Math.floor(g.h),mm=Math.floor((g.h%1)*6)*10;setBanner(`${G.day}日目　${hh<12?'午前':'午後'} ${hh<=12?hh:hh-12}:${String(mm).padStart(2,'0')}`,'',false)}}
 function heart(x,y,r){X.beginPath();X.moveTo(x,y+r*0.9);X.bezierCurveTo(x-r*1.6,y-r*0.2,x-r*0.6,y-r*1.4,x,y-r*0.5);X.bezierCurveTo(x+r*0.6,y-r*1.4,x+r*1.6,y-r*0.2,x,y+r*0.9);fs('#ff7b8a',2.4)}
 resize();requestAnimationFrame(frame);
